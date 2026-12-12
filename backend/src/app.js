@@ -1,14 +1,9 @@
 import express from "express";
-app.set("trust proxy", 1);
-const allowedOrigins = [
-  "http://localhost:5173",
-  process.env.CLIENT_URL,
-].filter(Boolean);
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
-import dashboardRoutes from "./routes/dashboard.routes.js"; 
+import dashboardRoutes from "./routes/dashboard.routes.js";
 import financeRoutes from "./routes/finance.routes.js";
 import inventoryRoutes from "./routes/inventory.routes.js";
 import supplierRoutes from "./routes/supplier.routes.js";
@@ -30,9 +25,13 @@ import recipeRoutes from "./routes/recipe.routes.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
 
+// 1. Create the Express app FIRST
 const app = express();
 
-// Dynamic CORS for local and production
+// 2. Now configure it
+app.set("trust proxy", 1);
+
+// 3. Dynamic CORS for local and production
 const allowedOrigins = [
   "http://localhost:5173",
   process.env.CLIENT_URL,
@@ -43,7 +42,7 @@ app.use(
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps or curl)
       if (!origin) return callback(null, true);
-      
+
       if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
@@ -58,7 +57,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-// Routes
+// 4. Routes
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
@@ -80,10 +79,8 @@ app.use("/api/customer", customerRoutes);
 app.use("/api/customer/auth", customerAuthRoutes);
 app.use("/api/menu", recipeRoutes);
 
-// 404 Handler
+// 5. Handlers
 app.use(notFound);
-
-// Global Error Handler
 app.use(errorHandler);
 
 export default app;
