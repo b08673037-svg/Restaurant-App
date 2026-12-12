@@ -1,0 +1,60 @@
+export const mockData = {
+  kpis: {
+    revenue: { value: 48500, change: "+12.5%" },
+    orders: { value: 128, change: "+8.2%" },
+    customers: { value: 96, change: "+6.4%" },
+    aov: { value: 505, change: "+4.8%" },
+  },
+  revenueData: [
+    { time: "12 PM", revenue: 4500 },
+    { time: "2 PM", revenue: 12000 },
+    { time: "4 PM", revenue: 8000 },
+    { time: "6 PM", revenue: 15000 },
+    { time: "8 PM", revenue: 21000 },
+    { time: "10 PM", revenue: 48500 },
+  ],
+  orderDistribution: [
+    { name: "Dine-in", value: 75, color: "#596B45" },
+    { name: "Takeaway", value: 38, color: "#D6C6A5" },
+    { name: "Delivery", value: 15, color: "#9A9B91" },
+  ],
+  tableStats: {
+    total: 20,
+    occupied: 12,
+    reserved: 3,
+    available: 5,
+  },
+  tables: [
+    { id: 1, status: "Occupied", guests: 4, time: "45 min" },
+    { id: 2, status: "Available", guests: 0, time: "-" },
+    { id: 3, status: "Occupied", guests: 2, time: "20 min" },
+    { id: 4, status: "Reserved", guests: 4, time: "-" },
+    { id: 5, status: "Occupied", guests: 6, time: "1h 10m" },
+    { id: 6, status: "Cleaning", guests: 0, time: "-" },
+    { id: 7, status: "Available", guests: 0, time: "-" },
+    { id: 8, status: "Occupied", guests: 2, time: "15 min" },
+  ],
+  popularDishes: [
+    { id: 1, name: "Chicken Biryani", category: "Rice", qty: 45, revenue: 22500, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?q=80&w=200&auto=format&fit=crop" },
+    { id: 2, name: "Beef Karahi", category: "Main Course", qty: 32, revenue: 19200, image: "https://images.unsplash.com/photo-1545247181-516773cae754?q=80&w=200&auto=format&fit=crop" },
+    { id: 3, name: "Chicken Handi", category: "Main Course", qty: 28, revenue: 16800, image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=200&auto=format&fit=crop" },
+    { id: 4, name: "Seekh Kebab", category: "BBQ", qty: 25, revenue: 7500, image: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?q=80&w=200&auto=format&fit=crop" },
+  ],
+  liveOrders: [
+    { id: "ORD-1024", customer: "Ali Khan", type: "Dine-in", table: "T4", time: "8:45 PM", amount: 4500, status: "Preparing" },
+    { id: "ORD-1025", customer: "Sara Ahmed", type: "Takeaway", table: "-", time: "8:50 PM", amount: 1200, status: "Pending" },
+    { id: "ORD-1026", customer: "Usman Tariq", type: "Delivery", table: "-", time: "8:55 PM", amount: 2800, status: "Ready" },
+    { id: "ORD-1027", customer: "Guest", type: "Dine-in", table: "T2", time: "9:00 PM", amount: 6500, status: "Preparing" },
+  ],
+  recentOrders: [
+    { id: "ORD-1023", customer: "Bilal Ahmed", type: "Dine-in", time: "8:30 PM", amount: 3200, payment: "Paid", status: "Completed" },
+    { id: "ORD-1022", customer: "Fatima Noor", type: "Delivery", time: "8:15 PM", amount: 1850, payment: "Paid", status: "Completed" },
+    { id: "ORD-1021", customer: "Zain Ali", type: "Takeaway", time: "8:00 PM", amount: 950, payment: "Pending", status: "Completed" },
+    { id: "ORD-1020", customer: "Guest", type: "Dine-in", time: "7:45 PM", amount: 7800, payment: "Paid", status: "Completed" },
+  ],
+  inventoryAlerts: [
+    { id: 1, item: "Chicken Breast", current: "2 kg", min: "10 kg", type: "Low Stock", severity: "warning" },
+    { id: 2, item: "Cooking Oil", current: "0 L", min: "5 L", type: "Out of Stock", severity: "critical" },
+    { id: 3, item: "Fresh Cream", current: "1 L", min: "3 L", type: "Expiring Soon", severity: "warning" },
+  ],
+};

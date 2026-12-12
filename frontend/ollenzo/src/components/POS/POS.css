@@ -1,0 +1,245 @@
+/* Main Container - Locked to Viewport */
+.pos-container {
+  display: flex;
+  height: calc(100vh - 72px); /* 72px is the height of the topbar */
+  width: 100%;
+  background-color: var(--color-bg-secondary);
+  overflow: hidden; /* Prevents the whole page from scrolling */
+}
+
+/* LEFT: Categories */
+.pos-categories {
+  width: 200px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto; /* Scrollable if too many categories */
+  flex-shrink: 0;
+}
+
+.pos-cat-btn {
+  padding: 16px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.pos-cat-btn.active {
+  background: var(--color-soft-olive);
+  color: var(--color-primary);
+  font-weight: 600;
+  border-left: 4px solid var(--color-primary);
+}
+
+/* MIDDLE: Products */
+.pos-products {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto; /* Only the products area scrolls */
+  display: flex;
+  flex-direction: column;
+}
+
+.pos-search {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  margin-bottom: 24px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+/* Product Card */
+.pos-product-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.pos-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary);
+}
+
+.pos-product-image {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  background-color: var(--color-soft-olive);
+}
+
+.pos-product-info {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.pos-product-name {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--color-text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-product-desc {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-product-price {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* RIGHT: Sticky Cart */
+.pos-cart {
+  width: 380px;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.pos-cart-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.pos-cart-items {
+  flex: 1;
+  overflow-y: auto; /* Only the cart items scroll */
+  padding: 16px 24px;
+}
+
+.pos-cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pos-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pos-qty-btn {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  width: 24px; height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Sticky Checkout Footer */
+.pos-cart-footer {
+  padding: 24px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  flex-shrink: 0; /* Prevents footer from shrinking */
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+}
+
+.pos-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-body);
+  margin-bottom: 8px;
+}
+
+.pos-grand-total {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--color-border);
+}
+
+.pos-checkout-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.pos-checkout-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.pos-checkout-btn:disabled {
+  background: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+
+
+/* Modal Input Styles */
+.modal-content select,
+.modal-content input[type="number"] {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  background-color: var(--color-surface);
+}
+
+.modal-content select:focus,
+.modal-content input[type="number"]:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-soft-olive);
+}

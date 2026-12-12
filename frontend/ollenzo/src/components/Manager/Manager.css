@@ -1,0 +1,29 @@
+.manager-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.manager-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.manager-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .manager-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .manager-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .manager-kpi-grid { grid-template-columns: 1fr; }
+}
