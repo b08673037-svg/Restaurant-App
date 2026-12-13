@@ -6,12 +6,12 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import "./Login.css";
 
 export default function Login() {
-  const [email, setEmail] = useState("owner@ollenzo.com"); 
-  const [password, setPassword] = useState("admin123"); 
+  const [email, setEmail] = useState("owner@ollenzo.com");
+  const [password, setPassword] = useState("admin123");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -22,23 +22,14 @@ export default function Login() {
 
     try {
       const { data } = await api.post("/auth/login", { email, password });
-      const user = data.data;
-      login(user); 
-      
-      // ROLE-BASED REDIRECT
-      if (user.role === "kitchen") {
-        navigate("/kitchen");
-      } else if (user.role === "waiter") {
-        navigate("/waiter");
-      } else if (user.role === "cashier") {
-        navigate("/pos");
-      } else {
-        // Owner or Manager go to the main dashboard
-        navigate("/");
-      }
+      login(data.data, data.token); // <-- Pass token
 
+      if (data.data.role === "kitchen") navigate("/kitchen");
+      else if (data.data.role === "waiter") navigate("/waiter");
+      else if (data.data.role === "cashier") navigate("/pos");
+      else navigate("/");
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to connect to the server. Please try again.");
+      setError(err.response?.data?.message || "Failed to connect to the server.");
     } finally {
       setIsLoading(false);
     }
@@ -72,14 +63,7 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="login-form">
             <div className="input-group">
               <label htmlFor="email">Email Address</label>
-              <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="Enter your email"
-              />
+              <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
 
             <div className="input-group">
@@ -91,22 +75,15 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  placeholder="Enter your password"
                 />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
+                <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
             <div className="form-options">
-              <label className="remember-me">
-                <input type="checkbox" /> Remember me
-              </label>
+              <label className="remember-me"><input type="checkbox" /> Remember me</label>
               <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
             </div>
 
@@ -115,9 +92,7 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="login-footer">
-            Authorized restaurant personnel only.
-          </p>
+          <p className="login-footer">Authorized restaurant personnel only.</p>
         </div>
       </div>
     </div>

@@ -7,13 +7,13 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in when app loads
   const checkAuth = async () => {
     try {
-      const { data } = await api.get("/auth/me");
-      setUser(data.data);
+      const res = await api.get("/auth/me");
+      setUser(res.data.data);
     } catch (error) {
       setUser(null);
+      localStorage.removeItem("token"); // Clean up invalid token
     } finally {
       setLoading(false);
     }
@@ -23,17 +23,14 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const login = (userData) => {
+  const login = (userData, token) => {
+    localStorage.setItem("token", token); // <-- Save token
     setUser(userData);
   };
 
-  const logout = async () => {
-    try {
-      await api.get("/auth/logout");
-      setUser(null);
-    } catch (error) {
-      console.error("Logout failed", error);
-    }
+  const logout = () => {
+    localStorage.removeItem("token"); // <-- Remove token
+    setUser(null);
   };
 
   return (
@@ -43,5 +40,4 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom hook to use the AuthContext easily
 export const useAuth = () => useContext(AuthContext);
