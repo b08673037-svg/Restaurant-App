@@ -8,7 +8,11 @@ const router = Router();
 // Owner-only middleware
 const protectOwner = async (req, res, next) => {
   try {
-    let token = req.cookies.token;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
     if (!token) return res.status(401).json({ message: "Not authorized" });
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -24,12 +28,9 @@ const protectOwner = async (req, res, next) => {
   }
 };
 
-// @route   GET /api/crm/customers
-// @desc    Get all customers
 router.get("/customers", protectOwner, async (req, res) => {
   try {
     const customers = await Customer.find().sort({ createdAt: -1 });
-    
     const highValueCount = customers.filter(c => c.segment === "High-Value").length;
     const totalRevenue = customers.reduce((sum, c) => sum + c.totalSpent, 0);
 
@@ -37,11 +38,7 @@ router.get("/customers", protectOwner, async (req, res) => {
       status: "success",
       data: {
         customers,
-        stats: {
-          totalCustomers: customers.length,
-          highValueCount,
-          totalRevenue,
-        }
+        stats: { totalCustomers: customers.length, highValueCount, totalRevenue }
       },
     });
   } catch (error) {
@@ -49,20 +46,14 @@ router.get("/customers", protectOwner, async (req, res) => {
   }
 });
 
-// @route   POST /api/crm/customers
-// @desc    Create a new customer
 router.post("/customers", protectOwner, async (req, res) => {
   try {
     const { name, phone, email } = req.body;
-
-    // Check if phone already exists
     const existing = await Customer.findOne({ phone });
     if (existing) {
       return res.status(400).json({ message: "A customer with this phone number already exists." });
     }
-
     const newCustomer = await Customer.create({ name, phone, email });
-
     res.status(201).json({ status: "success", data: newCustomer });
   } catch (error) {
     if (error.name === "ValidationError") {

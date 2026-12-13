@@ -3,13 +3,17 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
-import InventoryItem from "../models/InventoryItem.js"; // <-- Import
+import InventoryItem from "../models/InventoryItem.js";
 
 const router = Router();
 
 const protectKitchen = async (req, res, next) => {
   try {
-    let token = req.cookies.token;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
     if (!token) return res.status(401).json({ message: "Not authorized" });
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -46,7 +50,6 @@ router.patch("/orders/:id/start", protectKitchen, async (req, res) => {
     order.preparationStartedAt = new Date();
     await order.save();
 
-    // --- INVENTORY DEDUCTION ---
     for (const item of order.items) {
       const product = await Product.findById(item.productId);
       if (product && product.recipe && product.recipe.length > 0) {

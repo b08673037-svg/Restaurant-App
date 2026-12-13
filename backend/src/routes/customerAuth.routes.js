@@ -4,10 +4,13 @@ import Customer from "../models/Customer.js";
 
 const router = Router();
 
-// Helper to get customer from cookie
+// Helper to get customer from header
 const getCustomerFromToken = async (req) => {
-  const token = req.cookies.customerToken;
-  if (!token) throw new Error("Not authorized");
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer")) {
+    throw new Error("Not authorized");
+  }
+  const token = authHeader.split(" ")[1];
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
   const customer = await Customer.findById(decoded.id);
   if (!customer) throw new Error("Customer not found");
@@ -19,15 +22,9 @@ const sendCustomerToken = (customer, statusCode, res) => {
     expiresIn: "30d",
   });
 
-  const cookieOptions = {
-  expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-};
-
-  res.status(statusCode).cookie("customerToken", token, cookieOptions).json({
+  res.status(statusCode).json({
     status: "success",
+    token, // <-- Token in JSON
     data: {
       _id: customer._id,
       name: customer.name,
@@ -37,7 +34,6 @@ const sendCustomerToken = (customer, statusCode, res) => {
   });
 };
 
-// @route POST /api/customer/auth/register
 router.post("/register", async (req, res) => {
   try {
     const { name, phone, email, password } = req.body;
@@ -51,7 +47,6 @@ router.post("/register", async (req, res) => {
   }
 });
 
-// @route POST /api/customer/auth/login
 router.post("/login", async (req, res) => {
   try {
     const { phone, password } = req.body;
@@ -67,7 +62,6 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// @route GET /api/customer/auth/me
 router.get("/me", async (req, res) => {
   try {
     const customer = await getCustomerFromToken(req);
@@ -77,13 +71,10 @@ router.get("/me", async (req, res) => {
   }
 });
 
-// @route POST /api/customer/auth/logout
 router.post("/logout", (req, res) => {
-  res.cookie("customerToken", "none", { expires: new Date(Date.now() + 10 * 1000), httpOnly: true });
   res.status(200).json({ status: "success", message: "Logged out" });
 });
 
-// @route POST /api/customer/auth/addresses
 router.post("/addresses", async (req, res) => {
   try {
     const customer = await getCustomerFromToken(req);
@@ -95,7 +86,6 @@ router.post("/addresses", async (req, res) => {
   }
 });
 
-// @route DELETE /api/customer/auth/addresses/:addressId
 router.delete("/addresses/:addressId", async (req, res) => {
   try {
     const customer = await getCustomerFromToken(req);

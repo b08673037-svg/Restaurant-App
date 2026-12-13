@@ -10,7 +10,6 @@ import User from "../models/User.js";
 
 const router = Router();
 
-// --- Menu & Products ---
 router.get("/menu", async (req, res) => {
   try {
     const categories = await Category.find({ isActive: true }).sort({ displayOrder: 1 });
@@ -39,7 +38,6 @@ router.get("/products/:id", async (req, res) => {
   }
 });
 
-// --- Tables ---
 router.get("/available-tables", async (req, res) => {
   try {
     const tables = await Table.find({ status: "Available" }).sort({ tableNumber: 1 });
@@ -49,16 +47,16 @@ router.get("/available-tables", async (req, res) => {
   }
 });
 
-// --- Orders ---
 router.post("/orders", async (req, res) => {
   try {
     const { orderType, tableNumber, customerName, customerPhone, items, subtotal, total, paymentMethod } = req.body;
     const orderNumber = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
     
     let customerId = null;
-    const token = req.cookies.customerToken;
-    if (token) {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer")) {
       try {
+        const token = authHeader.split(" ")[1];
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         customerId = decoded.id;
       } catch (err) {
@@ -103,9 +101,10 @@ router.post("/orders", async (req, res) => {
 router.get("/orders/history", async (req, res) => {
   try {
     let customerId = null;
-    const token = req.cookies.customerToken;
+    const authHeader = req.headers.authorization;
     
-    if (token) {
+    if (authHeader && authHeader.startsWith("Bearer")) {
+      const token = authHeader.split(" ")[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       customerId = decoded.id;
     }
@@ -131,23 +130,19 @@ router.get("/orders/:id", async (req, res) => {
   }
 });
 
-// --- Service Requests ---
 router.post("/service-request", async (req, res) => {
   try {
     const { tableNumber, requestType, notes } = req.body;
-
     const newRequest = await ServiceRequest.create({
       tableNumber,
       requestType,
       notes,
       status: "Pending",
     });
-
     const io = req.app.get("io");
     if (io) {
       io.emit("service:new", newRequest);
     }
-
     res.status(201).json({ status: "success", data: newRequest });
   } catch (error) {
     res.status(500).json({ message: error.message });

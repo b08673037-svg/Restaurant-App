@@ -8,7 +8,11 @@ const router = Router();
 
 const protectOwner = async (req, res, next) => {
   try {
-    let token = req.cookies.token;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
     if (!token) return res.status(401).json({ message: "Not authorized" });
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -100,8 +104,6 @@ router.put("/:id", protectOwner, async (req, res) => {
 
 // ==================== USER MANAGEMENT (LOGIN ACCOUNTS) ====================
 
-// @route   GET /api/employees/users
-// @desc    Get all staff login accounts
 router.get("/users", protectOwner, async (req, res) => {
   try {
     const users = await User.find().select("-password").sort({ createdAt: -1 });
@@ -111,8 +113,6 @@ router.get("/users", protectOwner, async (req, res) => {
   }
 });
 
-// @route   POST /api/employees/create-login
-// @desc    Create a login account for an employee
 router.post("/create-login", protectOwner, async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
@@ -125,7 +125,7 @@ router.post("/create-login", protectOwner, async (req, res) => {
     const newUser = await User.create({
       name,
       email,
-      password, // Model will hash it
+      password,
       role,
     });
 

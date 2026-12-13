@@ -8,10 +8,15 @@ const router = Router();
 
 const protectOwner = async (req, res, next) => {
   try {
-    let token = req.cookies.token;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
     if (!token) return res.status(401).json({ message: "Not authorized" });
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id);
+
     if (!user || !["owner", "manager"].includes(user.role)) {
       return res.status(403).json({ message: "Access denied." });
     }
@@ -22,17 +27,11 @@ const protectOwner = async (req, res, next) => {
   }
 };
 
-// @route   PUT /api/menu/products/:id/recipe
-// @desc    Update a product's recipe
 router.put("/products/:id/recipe", protectOwner, async (req, res) => {
   try {
-    const { recipe } = req.body; // Array of { inventoryItemId, quantity }
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      { recipe },
-      { new: true }
-    ).populate("recipe.inventoryItemId", "name unit");
-
+    const { recipe } = req.body;
+    const product = await Product.findByIdAndUpdate(req.params.id, { recipe }, { new: true })
+      .populate("recipe.inventoryItemId", "name unit");
     res.status(200).json({ status: "success", data: product });
   } catch (error) {
     res.status(500).json({ message: error.message });

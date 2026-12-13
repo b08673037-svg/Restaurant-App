@@ -5,16 +5,21 @@ import User from "../models/User.js";
 import Category from "../models/Category.js";
 import Product from "../models/Product.js";
 import Table from "../models/Table.js";
-import InventoryItem from "../models/InventoryItem.js"; // <-- Import
+import InventoryItem from "../models/InventoryItem.js";
 
 const router = Router();
 
 const protectOwner = async (req, res, next) => {
   try {
-    let token = req.cookies.token;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
     if (!token) return res.status(401).json({ message: "Not authorized" });
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id);
+
     if (!user || user.role !== "owner") {
       return res.status(403).json({ message: "Access denied. Owner privileges required." });
     }
@@ -61,10 +66,7 @@ router.get("/products", protectOwner, async (req, res) => {
 
 router.post("/products", protectOwner, async (req, res) => {
   try {
-    const { 
-      name, categoryId, price, description, image, isAvailable, isFeatured,
-      variants, addOns, spiceOptions 
-    } = req.body;
+    const { name, categoryId, price, description, image, isAvailable, isFeatured, variants, addOns, spiceOptions } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
       return res.status(400).json({ message: "Invalid category ID format." });
@@ -76,7 +78,6 @@ router.post("/products", protectOwner, async (req, res) => {
       addOns: addOns || [],
       spiceOptions: spiceOptions || ["Mild", "Medium", "Hot"],
     });
-
     res.status(201).json({ status: "success", data: product });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -104,17 +105,11 @@ router.delete("/products/:id", protectOwner, async (req, res) => {
 });
 
 // ==================== RECIPE ====================
-// @route   PUT /api/menu/products/:id/recipe
-// @desc    Update a product's recipe
 router.put("/products/:id/recipe", protectOwner, async (req, res) => {
   try {
-    const { recipe } = req.body; 
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      { recipe },
-      { new: true }
-    ).populate("recipe.inventoryItemId", "name unit");
-
+    const { recipe } = req.body;
+    const product = await Product.findByIdAndUpdate(req.params.id, { recipe }, { new: true })
+      .populate("recipe.inventoryItemId", "name unit");
     res.status(200).json({ status: "success", data: product });
   } catch (error) {
     res.status(500).json({ message: error.message });

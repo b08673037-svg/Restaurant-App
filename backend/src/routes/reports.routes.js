@@ -10,10 +10,12 @@ import Coupon from "../models/Coupon.js";
 
 const router = Router();
 
-// Owner-only middleware
 const protectOwner = async (req, res, next) => {
   try {
-    let token = req.cookies.token;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
     if (!token) return res.status(401).json({ message: "Not authorized" });
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -29,52 +31,26 @@ const protectOwner = async (req, res, next) => {
   }
 };
 
-// @route   GET /api/reports/overview
-// @desc    Get business overview data
 router.get("/overview", protectOwner, async (req, res) => {
   try {
-    // 1. Financial Data
     const expenses = await Expense.find();
     const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
-
-    // 2. Inventory Data
     const inventoryItems = await InventoryItem.find();
     const totalInventoryValue = inventoryItems.reduce((sum, item) => sum + (item.currentStock * item.costPerUnit), 0);
-
-    // 3. Customer Data
     const totalCustomers = await Customer.countDocuments();
-
-    // 4. Employee Data
     const totalEmployees = await Employee.countDocuments({ status: "Active" });
-
-    // 5. Supplier Data
     const totalSuppliers = await Supplier.countDocuments({ isActive: true });
-
-    // 6. Marketing Data
     const totalCoupons = await Coupon.countDocuments({ isActive: true });
 
-    // Note: Income, Revenue, and Profit will remain 0 until the POS is built.
     const totalIncome = 0;
     const netProfit = totalIncome - totalExpenses;
 
     res.status(200).json({
       status: "success",
       data: {
-        financials: {
-          totalIncome,
-          totalExpenses,
-          netProfit,
-        },
-        operations: {
-          totalInventoryValue,
-          lowStockItems: inventoryItems.filter(i => i.currentStock <= i.minStockLevel).length,
-        },
-        entities: {
-          totalCustomers,
-          totalEmployees,
-          totalSuppliers,
-          totalCoupons,
-        }
+        financials: { totalIncome, totalExpenses, netProfit },
+        operations: { totalInventoryValue, lowStockItems: inventoryItems.filter(i => i.currentStock <= i.minStockLevel).length },
+        entities: { totalCustomers, totalEmployees, totalSuppliers, totalCoupons },
       },
     });
   } catch (error) {
