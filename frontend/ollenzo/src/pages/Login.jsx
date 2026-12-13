@@ -6,8 +6,8 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import "./Login.css";
 
 export default function Login() {
-  const [email, setEmail] = useState("owner@ollenzo.com");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +22,7 @@ export default function Login() {
 
     try {
       const { data } = await api.post("/auth/login", { email, password });
-      login(data.data, data.token); // <-- Pass token
+      login(data.data, data.token);
 
       if (data.data.role === "kitchen") navigate("/kitchen");
       else if (data.data.role === "waiter") navigate("/waiter");
@@ -63,7 +63,14 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="login-form">
             <div className="input-group">
               <label htmlFor="email">Email Address</label>
-              <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="Enter your email"
+              />
             </div>
 
             <div className="input-group">
@@ -75,16 +82,25 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  placeholder="Enter your password"
                 />
-                <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
             <div className="form-options">
-              <label className="remember-me"><input type="checkbox" /> Remember me</label>
-              <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
+              <label className="remember-me">
+                <input type="checkbox" /> Remember me
+              </label>
+              <Link to="/forgot-password" className="forgot-link">
+                Forgot password?
+              </Link>
             </div>
 
             <button type="submit" className="login-btn" disabled={isLoading}>
