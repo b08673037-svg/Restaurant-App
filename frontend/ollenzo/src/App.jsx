@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import RoleRoute from "./components/RoleRoute.jsx"; // <-- Import
+import RoleRoute from "./components/RoleRoute.jsx";
 import Layout from "./components/Layout.jsx";
 import CustomerLayout from "./components/Customer/CustomerLayout.jsx";
 
@@ -20,6 +20,7 @@ import Reports from "./pages/Reports.jsx";
 import Settings from "./pages/Settings.jsx";
 import Menu from "./pages/Menu.jsx";
 import Tables from "./pages/Tables.jsx";
+import Users from "./pages/Users.jsx";
 import ManagerDashboard from "./pages/ManagerDashboard.jsx";
 
 // --- Operational Apps ---
@@ -40,19 +41,14 @@ import CustomerOrders from "./pages/Customer/Orders.jsx";
 import CustomerTrack from "./pages/Customer/Track.jsx";
 import CustomerAddresses from "./pages/Customer/Addresses.jsx";
 import CustomerSupport from "./pages/Customer/Support.jsx";
-import Users from "./pages/Users.jsx";
 
 export default function App() {
   return (
     <Routes>
-      {/* =========================================
-          PUBLIC ROUTES
-          ========================================= */}
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-      {/* Customer App (No Auth Required) */}
       <Route path="/order" element={<CustomerLayout />}>
         <Route index element={<CustomerWelcome />} />
         <Route path="home" element={<CustomerHome />} />
@@ -68,27 +64,19 @@ export default function App() {
         <Route path="support" element={<CustomerSupport />} />
       </Route>
 
-      {/* =========================================
-          STAFF ROUTES (Login Required)
-          ========================================= */}
       <Route element={<ProtectedRoute />}>
-        
-        {/* Kitchen Only */}
         <Route element={<RoleRoute allowedRoles={["owner", "manager", "kitchen"]} />}>
           <Route path="/kitchen" element={<Kitchen />} />
         </Route>
 
-        {/* Waiter Only */}
         <Route element={<RoleRoute allowedRoles={["owner", "manager", "waiter"]} />}>
           <Route path="/waiter" element={<Waiter />} />
         </Route>
 
-        {/* POS (Cashier, Manager, Owner) */}
         <Route element={<RoleRoute allowedRoles={["owner", "manager", "cashier"]} />}>
           <Route path="/pos" element={<POS />} />
         </Route>
 
-        {/* Owner/Manager Dashboards (With Sidebar) */}
         <Route element={<RoleRoute allowedRoles={["owner", "manager"]} />}>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
@@ -103,11 +91,10 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/menu" element={<Menu />} />
             <Route path="/tables" element={<Tables />} />
-            <Route path="/manager" element={<ManagerDashboard />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/manager" element={<ManagerDashboard />} />
           </Route>
         </Route>
-
       </Route>
     </Routes>
   );
